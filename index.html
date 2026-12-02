@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>أوزال — Aouzal</title>
+  <meta name="description" content="أوزال — مكتبة الكتب الدينية · Aouzal — bibliothèque de livres religieux">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="home">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <p class="eyebrow" data-i18n="hero.eyebrow"></p>
+        <h1 class="hero-title" data-site-name></h1>
+        <p class="hero-lead" data-i18n="hero.lead"></p>
+        <form class="search search-lg" action="library.html" method="get" role="search">
+          <input type="search" name="q" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.placeholder">
+          <button type="submit" class="btn btn-gold" data-i18n="search.button"></button>
+        </form>
+        <ul class="stats" id="stats"></ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="home.categories"></h2>
+        </div>
+        <div class="cat-grid" id="cat-grid"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="home.featured"></h2>
+          <a class="link-more" href="library.html" data-i18n="home.viewAll"></a>
+        </div>
+        <div class="book-grid" id="featured-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="site-footer"></div>
+  <dialog id="book-dialog" class="book-dialog"></dialog>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/books.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
