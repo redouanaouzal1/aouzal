@@ -231,20 +231,31 @@
      L ich3ar kay douz 3la service worker bach yban f bureau (Windows / Mac) o f telephone. */
   var audioCtx = null;
   var WINDOW_MS = 5 * 60000; /* ila navigateur t2akhkher (onglet f l khalfiya), mazal kay nebbeh f 5 d9aye9 */
+  /* Sawt tanbih: jaras wade7 o ghlid (3 d-marrat), kaydouz men compressor bach ytsme3 mezyan. */
   function chime() {
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
-      var t0 = audioCtx.currentTime;
-      [392, 523.25, 659.25, 523.25, 783.99].forEach(function (f, i) {
-        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), at = t0 + i * 0.55;
-        o.type = "sine"; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(0.25, at + 0.05);
-        g.gain.exponentialRampToValueAtTime(0.0001, at + 1.4);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(at); o.stop(at + 1.5);
-      });
+      var t0 = audioCtx.currentTime + 0.05;
+      var comp = audioCtx.createDynamicsCompressor(), master = audioCtx.createGain();
+      comp.threshold.value = -18; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.25;
+      master.gain.value = 1.6;
+      master.connect(comp); comp.connect(audioCtx.destination);
+      var notes = [587.33, 783.99, 880, 1174.66], step = 0.42, phrase = 3.4;
+      function bell(f, at, vol) {
+        [[1, 1, "triangle"], [2, 0.45, "sine"], [3.01, 0.2, "sine"]].forEach(function (h) {
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = h[2]; o.frequency.value = f * h[0];
+          g.gain.setValueAtTime(0.0001, at);
+          g.gain.exponentialRampToValueAtTime(vol * h[1], at + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + 2.2 / h[0] + 0.4);
+          o.connect(g); g.connect(master);
+          o.start(at); o.stop(at + 2.8);
+        });
+      }
+      for (var r = 0; r < 3; r++) {
+        notes.forEach(function (f, i) { bell(f, t0 + r * phrase + i * step, 0.7); });
+      }
     } catch (e) {}
   }
   function perm() { return window.Notification ? Notification.permission : "unsupported"; }

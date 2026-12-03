@@ -34,6 +34,6 @@ self.addEventListener("notificationclick", function (e) {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
     for (var i = 0; i < list.length; i++) if ("focus" in list[i]) return list[i].focus();
-    return self.clients.openWindow("adhkar.html");
+    return self.clients.openWindow("./");
   }));
 });
