@@ -72,8 +72,14 @@ html:not([lang="ar"]) .hero-title {
 html:not([lang="ar"]) .hero-title .wm-star { margin-inline: .02em -.1em; }
 .brand-name { display: inline-flex; align-items: center; }
 .brand-name .wm-star { vertical-align: 0; align-self: center; margin-top: .12em; }
-.wm-zay { position: relative; display: inline-block; }
-.wm-zay .wm-star { position: absolute; width: .34em; height: .34em; margin: 0; top: .42em; left: 50%; transform: translateX(-20%); }
+/* L3arbiya: kol 7arf fih tachkil f span; tachkil SVG r9i9 fo9 l 7arf */
+.wm-l { position: relative; display: inline-block; }
+.wm-zay .wm-star { position: absolute; width: .34em; height: .34em; margin: 0; top: .44em; left: 50%; transform: translateX(-20%); }
+.wm-mk { position: absolute; left: 50%; width: .3em; height: .3em; transform: translateX(-50%);
+  fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; overflow: visible; -webkit-text-stroke: 0; }
+.wm-l .wm-sukun { top: .42em; width: .24em; height: .24em; }
+.wm-l.is-tall .wm-sukun { top: .26em; left: 64%; }
+.wm-zay .wm-fatha { top: .14em; transform: translateX(-30%); }
 html[lang="ar"] .brand-name { display: inline-block; }
 .hero-title::after {
   content: ""; display: block; height: 14px; width: min(280px, 70%); margin: 14px auto 6px;

@@ -27,7 +27,7 @@
       "about.title": "من نحن", "about.lead": "مكتبة رقمية مجانية للكتب الدينية، بالعربية والفرنسية والإنجليزية.",
       "about.missionTitle": "هدفنا",
       "about.missionText": "نحن عبادٌ لله، نسعى إلى إحياء ثقافة القراءة بعد أن تراجعت، وتيسير الوصول إلى كتب العلم لكل قارئ. نسأل الله القبول، ونرجو منكم صالح الدعاء.",
-      "about.findTitle": "ماذا تجد في أوزال؟",
+      "about.findTitle": "ماذا تجد في اوْزَلْ؟",
       "about.find1": "القرآن الكريم بروايتي حفص وورش، مع ترجمة معانيه إلى الفرنسية والإنجليزية.",
       "about.find2": "كتب في التفسير والحديث والفقه والعقيدة والسيرة والأذكار واللغة العربية.",
       "about.find3": "بحث بعنوان الكتاب أو اسم المؤلف، بالعربية أو بالحروف اللاتينية.",
@@ -125,13 +125,31 @@
       '<g fill="currentColor" mask="url(#' + id + ')"><rect x="4.6" y="4.6" width="14.8" height="14.8" rx="1.2"/>' +
       '<rect x="4.6" y="4.6" width="14.8" height="14.8" rx="1.2" transform="rotate(45 12 12)"/></g></svg>';
   }
+  /* Tachkil r9i9: fat7a = khatt ma2il, soukoun = dwira mfrougha. */
+  function wmMarks(m) {
+    var o = "";
+    if (m.indexOf("َ") >= 0) o += '<svg class="wm-mk wm-fatha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16.5 19 7.5" /></svg>';
+    if (m.indexOf("ْ") >= 0) o += '<svg class="wm-mk wm-sukun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.6" /></svg>';
+    return o;
+  }
   function wordmark() {
     var n = L(CFG.name), i;
     if (lang === "ar") {
-      /* B l3arbiya: zay bla no9ta (ra2) + njma f blast no9ta. */
-      i = n.indexOf("ز");
-      if (i < 0) return esc(n);
-      return esc(n.slice(0, i)) + '<span class="wm-zay">ر' + wmStar() + "</span>" + esc(n.slice(i + 1));
+      /* B l3arbiya: kol 7arf m3a tachkil dyalo f span; tachkil mrsoum b SVG r9i9 (machi b l khatt l ghlid).
+         Zay: bla no9ta (ra2) + njma f blast no9ta, o l fat7a fo9 njma.
+         Hadchi s7i7 ghir l 7rouf li ma kayttasslouch b li mor-hom (ا و ز ر د ذ) ola akhir 7arf. */
+      var out = "", k = 0;
+      while (k < n.length) {
+        var ch = n[k], marks = "";
+        k++;
+        while (k < n.length && /[ً-ْ]/.test(n[k])) { marks += n[k]; k++; }
+        var zay = ch === "ز";
+        if (!marks && !zay) { out += esc(ch); continue; }
+        var tall = "الأإآكطظ".indexOf(ch) >= 0;
+        out += '<span class="wm-l' + (zay ? " wm-zay" : "") + (tall ? " is-tall" : "") + '">' + esc(zay ? "ر" : ch) +
+          (zay ? wmStar() : "") + wmMarks(marks) + "</span>";
+      }
+      return out;
     }
     i = n.toLowerCase().indexOf("o");
     if (i < 0) return esc(n);
