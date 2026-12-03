@@ -230,7 +230,6 @@
      Kaykhdem melli site mftou7 f onglet wla f tatbi9 mtsetti (wakha ykoun msghar wla f l khalfiya).
      L ich3ar kay douz 3la service worker bach yban f bureau (Windows / Mac) o f telephone. */
   var audioCtx = null;
-  var WINDOW_MS = 5 * 60000; /* ila navigateur t2akhkher (onglet f l khalfiya), mazal kay nebbeh f 5 d9aye9 */
   /* Sawt tanbih: jaras wade7 o ghlid (3 d-marrat), kaydouz men compressor bach ytsme3 mezyan. */
   function chime() {
     try {
@@ -258,6 +257,17 @@
       }
     } catch (e) {}
   }
+  /* Sawt lowel: takbir dyal adan (assets/adhan-alert.mp3, tasjil CC0 mn Wikimedia Commons: "Beautiful adhan.ogg"). Ila ma khdemch (navigateur 7bes sawt): jaras. */
+  var voice = null;
+  function speak() {
+    try {
+      if (!voice) { voice = new Audio("assets/adhan-alert.mp3"); voice.preload = "auto"; }
+      voice.pause(); voice.currentTime = 0; voice.volume = 1;
+      var pr = voice.play();
+      if (pr && pr.catch) pr.catch(chime);
+    } catch (e) { chime(); }
+  }
+  function hush() { try { if (voice) voice.pause(); } catch (e) {} }
   function perm() { return window.Notification ? Notification.permission : "unsupported"; }
   function alertMsg(L) {
     if (!state.alert) return L.note;
@@ -265,11 +275,18 @@
     if (perm() === "unsupported") return L.noNotif;
     return L.alertOn;
   }
-  function notify(title, body, tag) {
+  function notify(title, body, tag, key) {
     if (perm() !== "granted") return;
     var opts = { body: body, icon: "assets/icon-192.png", badge: "assets/icon-192.png", tag: tag,
                  renotify: true, requireInteraction: true, lang: lang(), dir: lang() === "ar" ? "rtl" : "ltr" };
-    function plain() { try { new Notification(title, opts); } catch (e) {} }
+    if (key) { opts.data = { key: key }; opts.actions = [{ action: "ack", title: A[lang()].ack }]; }
+    function plain() {
+      try {
+        delete opts.actions;
+        var n = new Notification(title, opts);
+        if (key) n.onclick = function () { n.close(); window.focus(); ack(key); };
+      } catch (e) {}
+    }
     if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
       navigator.serviceWorker.getRegistration().then(function (reg) {
         if (reg && reg.showNotification) return reg.showNotification(title, opts);
@@ -277,34 +294,91 @@
       }).catch(plain);
     } else plain();
   }
-  /* Bach ma ytkerrerch l ich3ar ila kano jouj onglets mftou7in wla t3awdat safha. */
-  function fired(key) {
-    try {
-      if (localStorage.getItem("aouzal-adhan-last") === key) return true;
-      localStorage.setItem("aouzal-adhan-last", key);
-    } catch (e) {}
-    return false;
-  }
-  function checkAlert() {
-    if (!state.alert) return;
-    var p = place(), now = Date.now(), d = ymd(now), times = compute(d.year, d.month, d.day, p.lat, p.lng);
+  /* ---------- Ta2kid o t3awid ----------
+     Melli kay7in l adan: sawt + ich3ar fih smiyt salat, lwe9t o bouton "رأيته".
+     Ila zayir ma 2ekkedch: kayt3awed mn be3d 5 o 10 d9aye9, o kaygoul ch7al daz 3la l adan. */
+  var A = {
+    ar: { title: "حان وقت صلاة {p}", first: "{p} · {t} — {c}", again: "{p} · {t} — مضى على الأذان {n} د",
+          ack: "رأيته ✓", ago: "مضى على الأذان {n} د", now: "الآن", say: "الله أكبر، الله أكبر" },
+    fr: { title: "C'est l'heure de {p}", first: "{p} · {t} — {c}", again: "{p} · {t} — adhan il y a {n} min",
+          ack: "J'ai vu ✓", ago: "Adhan il y a {n} min", now: "Maintenant", say: "Allahou akbar, Allahou akbar" },
+    en: { title: "It is time for {p}", first: "{p} · {t} — {c}", again: "{p} · {t} — adhan {n} min ago",
+          ack: "Got it ✓", ago: "Adhan {n} min ago", now: "Now", say: "Allahu akbar, Allahu akbar" }
+  };
+  var STEP_MS = 5 * 60000, REPEATS = 2, PEND = "aouzal-adhan-pending";
+  function getPend() { try { return JSON.parse(localStorage.getItem(PEND) || "null"); } catch (e) { return null; } }
+  function setPend(o) { try { localStorage.setItem(PEND, JSON.stringify(o)); } catch (e) {} }
+  function current() {
+    /* Salat li 7an we9tha f had (REPEATS+1) x 5 d9aye9 lakhrin, ila kanet. */
+    var pl = place(), now = Date.now(), d = ymd(now), times = compute(d.year, d.month, d.day, pl.lat, pl.lng), hit = null;
     NAMES.forEach(function (k) {
       if (k === "sunrise") return;
-      if (now < times[k] || now - times[k] >= WINDOW_MS) return;
-      if (fired(d.year + "-" + d.month + "-" + d.day + "-" + k)) return;
-      var L = T[lang()], cityName = state.geo ? L.myPos : (lang() === "ar" ? p.ar : p.fr);
-      chime();
-      notify(L.nTitle.replace("{p}", L[k]), L.nBody.replace("{c}", cityName).replace("{t}", clock(times[k])), "aouzal-adhan");
-      render();
+      var el = now - times[k];
+      if (el >= 0 && el < STEP_MS * (REPEATS + 1)) hit = { k: k, at: times[k], el: el, key: d.year + "-" + d.month + "-" + d.day + "-" + k };
+    });
+    return hit;
+  }
+  function ack(key) {
+    var pd = getPend();
+    if (pd && pd.key === key) { pd.ack = true; setPend(pd); }
+    hush(); popup();
+    try {
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (reg && reg.getNotifications) reg.getNotifications({ tag: "aouzal-adhan" }).then(function (l) { l.forEach(function (n) { n.close(); }); });
+      });
+    } catch (e) {}
+  }
+  /* Pop-up f wst safha: nefs l ma3loumat + bouton ta2kid (kaykhdem wakha l ich3arat mbloquyin). */
+  function popup() {
+    var box = document.getElementById("adhan-pop"), c = state.alert ? current() : null, pd = getPend();
+    if (!c || !pd || pd.key !== c.key || pd.ack) { if (box) box.remove(); return; }
+    var lg = lang(), L = T[lg], a = A[lg], mins = Math.floor(c.el / 60000);
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "adhan-pop"; box.className = "adhan-pop"; box.setAttribute("role", "alertdialog");
+      document.body.appendChild(box);
+    }
+    box.dir = lg === "ar" ? "rtl" : "ltr";
+    box.innerHTML = '<div class="adhan-pop-ico" aria-hidden="true">🕌</div>' +
+      '<div class="adhan-pop-txt"><b>' + esc(a.title.replace("{p}", L[c.k])) + "</b>" +
+      '<span class="adhan-pop-say">' + esc(a.say) + "</span>" +
+      '<span><time>' + clock(c.at) + "</time> · " + esc(mins < 1 ? a.now : a.ago.replace("{n}", mins)) + "</span></div>" +
+      '<button type="button" class="btn btn-gold" id="adhan-ack">' + esc(a.ack) + "</button>";
+    document.getElementById("adhan-ack").addEventListener("click", function () { ack(c.key); });
+  }
+  function checkAlert() {
+    if (!state.alert) { popup(); return; }
+    var c = current();
+    if (c) {
+      var pd = getPend();
+      if (!pd || pd.key !== c.key) pd = { key: c.key, sent: 0, ack: false };
+      var stage = Math.min(REPEATS, Math.floor(c.el / STEP_MS));
+      if (!pd.ack && pd.sent <= stage) {
+        /* localStorage mchtarek bin l onglets: wa7ed bo7do kay nebbeh. */
+        pd.sent = stage + 1; setPend(pd);
+        var lg = lang(), L = T[lg], a = A[lg], pl = place();
+        var cityName = state.geo ? L.myPos : (lg === "ar" ? pl.ar : pl.fr), mins = Math.floor(c.el / 60000);
+        var body = (stage === 0 ? a.first : a.again).replace("{p}", L[c.k]).replace("{t}", clock(c.at)).replace("{c}", cityName).replace("{n}", mins);
+        speak();
+        notify(a.title.replace("{p}", L[c.k]), body, "aouzal-adhan", c.key);
+        render();
+      }
+    }
+    popup();
+  }
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener("message", function (e) {
+      if (e.data && e.data.type === "adhan-ack" && e.data.key) ack(e.data.key);
     });
   }
+  window.addEventListener("storage", function (e) { if (e.key === PEND) { var pd = getPend(); if (pd && pd.ack) hush(); popup(); } });
   function bindAlert() {
     var b = document.getElementById("prayer-alert");
     if (!b) return;
     b.addEventListener("click", function () {
       state.alert = !state.alert; save();
-      if (!state.alert) { render(); return; }
-      chime();
+      if (!state.alert) { hush(); render(); popup(); return; }
+      speak();
       function test() { var L = T[lang()]; notify(L.tTitle, L.tBody, "aouzal-adhan-test"); render(); }
       if (perm() === "default") {
         try {
@@ -319,6 +393,7 @@
   render();
   setInterval(render, 30000);
   setInterval(checkAlert, 10000);
+  checkAlert();
   /* Melli tbeddel lugha (app.js kaybeddel <html lang>), n3awdo rasm. */
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();

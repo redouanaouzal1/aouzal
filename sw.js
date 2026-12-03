@@ -2,10 +2,10 @@
    - Chabaka hiya lowla (network-first): zayir dima kaychouf akhir version.
    - Ila ma kaynach internet: kayrje3 l nouskha li t7efdat (safhat, CSS, JS, ikonat).
    - Lktob PDF (books/) ma kayt7efdouch hna: kbar bzaf. */
-var CACHE = "aouzal-v1";
+var CACHE = "aouzal-v2";
 var SHELL = ["./", "index.html", "library.html", "adhkar.html", "about.html",
   "assets/style.css", "assets/config.js", "assets/books.js", "assets/app.js",
-  "assets/prayer.js", "assets/adhkar.js", "assets/favicon.svg", "assets/icon-192.png"];
+  "assets/prayer.js", "assets/adhkar.js", "assets/favicon.svg", "assets/icon-192.png", "assets/adhan-alert.mp3"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
@@ -29,10 +29,14 @@ self.addEventListener("fetch", function (e) {
   );
 });
 
-/* Melli zayir ydghet 3la ich3ar dyal adan: kan7ello safha dyal salat (ola kanrje3o liha ila mftou7a). */
+/* Melli zayir ydghet 3la ich3ar dyal adan (ola 3la bouton "رأيته"): kan3elmo safhat belli chafo
+   bach ma yt3awedch, o kanrje3o l safha (ola kan7elloha ila ma mftou7ach). Ila sedd l ich3ar b X: ma kayt7sebch ta2kid. */
 self.addEventListener("notificationclick", function (e) {
+  var key = e.notification.data && e.notification.data.key;
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+    if (key) list.forEach(function (c) { c.postMessage({ type: "adhan-ack", key: key }); });
+    if (e.action === "ack" && list.length) return;
     for (var i = 0; i < list.length; i++) if ("focus" in list[i]) return list[i].focus();
     return self.clients.openWindow("./");
   }));
