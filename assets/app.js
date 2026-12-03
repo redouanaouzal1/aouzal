@@ -22,6 +22,8 @@
       "book.read": "قراءة الكتاب", "book.download": "تحميل PDF", "book.soon": "قريبا", "book.close": "إغلاق",
       "book.soonLong": "هذا الكتاب سيتوفر قريبا", "book.vol": "الجزء {n}", "book.online": "قراءة على الموقع الأصلي ↗",
       "nav.about": "من نحن",
+      "nav.adhkar": "الصلاة والأذكار", "adhkar.title": "الصلاة والأذكار",
+      "adhkar.lead": "أوقات الصلاة، وأذكار الصباح والمساء، وأذكار اليوم والليلة مع عدّاد لكل ذكر.",
       "about.title": "من نحن", "about.lead": "مكتبة رقمية مجانية للكتب الدينية، بالعربية والفرنسية والإنجليزية.",
       "about.missionTitle": "هدفنا",
       "about.missionText": "نحن عبادٌ لله، نسعى إلى إحياء ثقافة القراءة بعد أن تراجعت، وتيسير الوصول إلى كتب العلم لكل قارئ. نسأل الله القبول، ونرجو منكم صالح الدعاء.",
@@ -50,6 +52,8 @@
       "book.read": "Lire le livre", "book.download": "Télécharger le PDF", "book.soon": "Bientôt", "book.close": "Fermer",
       "book.soonLong": "Ce livre sera bientôt disponible", "book.vol": "Partie {n}", "book.online": "Lire sur le site d'origine ↗",
       "nav.about": "À propos",
+      "nav.adhkar": "Prière & Adhkar", "adhkar.title": "Prière & Adhkar",
+      "adhkar.lead": "Les horaires de prière, les invocations du matin et du soir, et celles du quotidien, avec un compteur pour chacune.",
       "about.title": "À propos", "about.lead": "Une bibliothèque numérique gratuite de livres religieux, en arabe, en français et en anglais.",
       "about.missionTitle": "Notre objectif",
       "about.missionText": "Serviteurs d'Allah, nous œuvrons à faire revivre la culture de la lecture, qui a reculé, et à rendre les livres de science accessibles à chaque lecteur. Nous demandons à Allah d'agréer cet effort, et nous comptons sur vos invocations.",
@@ -77,6 +81,8 @@
       "book.read": "Read the book", "book.download": "Download PDF", "book.soon": "Soon", "book.close": "Close",
       "book.soonLong": "This book will be available soon", "book.vol": "Part {n}", "book.online": "Read on the original site ↗",
       "nav.about": "About",
+      "nav.adhkar": "Prayer & Adhkar", "adhkar.title": "Prayer & Adhkar",
+      "adhkar.lead": "Prayer times, the morning and evening adhkar, and the daily adhkar, with a counter for each one.",
       "about.title": "About", "about.lead": "A free digital library of religious books, in Arabic, French and English.",
       "about.missionTitle": "Our aim",
       "about.missionText": "As servants of Allah, we work to revive the culture of reading, which has declined, and to make books of knowledge accessible to every reader. We ask Allah to accept this effort, and we ask you to keep us in your prayers.",
@@ -109,6 +115,29 @@
     });
   }
   function $(id) { return document.getElementById(id); }
+
+  /* Chi3ar mektoub (wordmark): b latiniya, l7arf "O" kaywelli njma mtemmna b7al li f logo. */
+  var wmCount = 0;
+  function wmStar() {
+    var id = "wm-m" + (++wmCount);
+    return '<svg class="wm-star" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<mask id="' + id + '"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="12" r="3.6" fill="#000"/></mask>' +
+      '<g fill="currentColor" mask="url(#' + id + ')"><rect x="4.6" y="4.6" width="14.8" height="14.8" rx="1.2"/>' +
+      '<rect x="4.6" y="4.6" width="14.8" height="14.8" rx="1.2" transform="rotate(45 12 12)"/></g></svg>';
+  }
+  function wordmark() {
+    var n = L(CFG.name), i;
+    if (lang === "ar") {
+      /* B l3arbiya: zay bla no9ta (ra2) + njma f blast no9ta. */
+      i = n.indexOf("ز");
+      if (i < 0) return esc(n);
+      return esc(n.slice(0, i)) + '<span class="wm-zay">ر' + wmStar() + "</span>" + esc(n.slice(i + 1));
+    }
+    i = n.toLowerCase().indexOf("o");
+    if (i < 0) return esc(n);
+    return esc(n.slice(0, i)) + wmStar() + esc(n.slice(i + 1));
+  }
+
   function catById(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return null; }
 
   /* Recherche : ignore tashkil, formes de alif, accents, majuscules */
@@ -132,11 +161,11 @@
 
   /* ---------- Header / Footer ---------- */
   function renderChrome() {
-    var links = [["home", "index.html"], ["library", "library.html"], ["about", "about.html"]];
+    var links = [["home", "index.html"], ["library", "library.html"], ["adhkar", "adhkar.html"], ["about", "about.html"]];
     $("site-header").innerHTML =
       '<header class="site-header"><div class="wrap bar">' +
       '<a class="brand" href="index.html"><img class="brand-mark" src="assets/favicon.svg" alt="" width="40" height="40">' +
-      '<span class="brand-name">' + esc(L(CFG.name)) + '</span></a>' +
+      '<span class="brand-name" aria-label="' + esc(L(CFG.name)) + '">' + wordmark() + '</span></a>' +
       '<nav class="nav">' + links.map(function (l) {
         return '<a href="' + l[1] + '"' + (PAGE === l[0] ? ' aria-current="page"' : "") + ">" + esc(t("nav." + l[0])) + "</a>";
       }).join("") + "</nav>" +
@@ -166,8 +195,8 @@
     document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) { el.placeholder = t(el.dataset.i18nPlaceholder); });
     document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
-    document.querySelectorAll("[data-site-name]").forEach(function (el) { el.textContent = L(CFG.name); });
-    var titles = { home: L(CFG.name), library: t("nav.library") + " — " + L(CFG.name), about: t("nav.about") + " — " + L(CFG.name) };
+    document.querySelectorAll("[data-site-name]").forEach(function (el) { el.innerHTML = wordmark(); el.setAttribute("aria-label", L(CFG.name)); });
+    var titles = { home: L(CFG.name), library: t("nav.library") + " — " + L(CFG.name), about: t("nav.about") + " — " + L(CFG.name), adhkar: t("nav.adhkar") + " — " + L(CFG.name) };
     document.title = titles[PAGE] || L(CFG.name);
   }
 
@@ -305,4 +334,9 @@
 
   if (PAGE === "library") initLibrary();
   render();
+
+  /* Tatbi9 (PWA): kaykhelli site ytsetta f telephone o ykhdem bla internet. */
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
 })();

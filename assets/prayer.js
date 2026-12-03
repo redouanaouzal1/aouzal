@@ -52,15 +52,30 @@
     ar: { title: "أوقات الصلاة", city: "المدينة", locate: "موقعي", next: "الصلاة القادمة", inT: "بعد {t}",
           fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء",
           note: "أوقات تقريبية محسوبة فلكيا، والمرجع هو توقيت وزارة الأوقاف والشؤون الإسلامية.",
-          geoErr: "تعذّر تحديد موقعك.", myPos: "موقعي الحالي", h: "س", m: "د" },
+          geoErr: "تعذّر تحديد موقعك.", myPos: "موقعي الحالي", h: "س", m: "د",
+          alert: "تنبيه الأذان", alertOn: "التنبيه مفعّل: أبقِ الصفحة مفتوحة ليصلك التنبيه عند دخول الوقت.",
+          nTitle: "حان وقت صلاة {p}", nBody: "{c} — {t}",
+          tTitle: "تنبيه الأذان مفعّل", tBody: "سيظهر إشعار كهذا عند دخول وقت كل صلاة.",
+          denied: "الإشعارات محظورة في المتصفح. اسمح بها لهذا الموقع من إعدادات المتصفح (أيقونة القفل بجانب العنوان).",
+          noNotif: "هذا المتصفح لا يدعم الإشعارات: سيُسمع التنبيه الصوتي فقط." },
     fr: { title: "Horaires de prière", city: "Ville", locate: "Ma position", next: "Prochaine prière", inT: "dans {t}",
           fajr: "Fajr", sunrise: "Chourouq", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Icha",
           note: "Horaires approximatifs, calculés astronomiquement. La référence reste le ministère des Habous et des Affaires islamiques.",
-          geoErr: "Impossible de déterminer votre position.", myPos: "Ma position", h: "h", m: "min" },
+          geoErr: "Impossible de déterminer votre position.", myPos: "Ma position", h: "h", m: "min",
+          alert: "Alerte adhan", alertOn: "Alerte activée : gardez la page ouverte pour être prévenu à l'heure de la prière.",
+          nTitle: "C'est l'heure de la prière de {p}", nBody: "{c} — {t}",
+          tTitle: "Alerte adhan activée", tBody: "Une notification comme celle-ci apparaîtra à l'heure de chaque prière.",
+          denied: "Les notifications sont bloquées dans le navigateur. Autorisez-les pour ce site (icône cadenas à côté de l'adresse).",
+          noNotif: "Ce navigateur ne gère pas les notifications : seule l'alerte sonore sera jouée." },
     en: { title: "Prayer times", city: "City", locate: "My location", next: "Next prayer", inT: "in {t}",
           fajr: "Fajr", sunrise: "Sunrise", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha",
           note: "Approximate times, calculated astronomically. The reference remains the Ministry of Habous and Islamic Affairs.",
-          geoErr: "Could not determine your location.", myPos: "My location", h: "h", m: "min" }
+          geoErr: "Could not determine your location.", myPos: "My location", h: "h", m: "min",
+          alert: "Adhan alert", alertOn: "Alert on: keep the page open to be notified when the prayer time comes.",
+          nTitle: "It is time for {p} prayer", nBody: "{c} — {t}",
+          tTitle: "Adhan alert is on", tBody: "A notification like this one will appear at each prayer time.",
+          denied: "Notifications are blocked in the browser. Allow them for this site (padlock icon next to the address).",
+          noNotif: "This browser does not support notifications: only the sound alert will play." }
   };
 
   /* ---------- 7isab falaki ---------- */
@@ -120,11 +135,12 @@
   var root = document.getElementById("prayer");
   if (!root) return;
 
-  var state = { city: "rabat", geo: null };
+  var state = { city: "rabat", geo: null, alert: false };
   try {
     var saved = JSON.parse(localStorage.getItem("aouzal-prayer") || "null");
     if (saved && saved.geo && isFinite(saved.geo.lat) && isFinite(saved.geo.lng)) state.geo = saved.geo;
     else if (saved && cityById(saved.city)) state.city = saved.city;
+    if (saved && saved.alert) state.alert = true;
   } catch (e) {}
   function save() { try { localStorage.setItem("aouzal-prayer", JSON.stringify(state)); } catch (e) {} }
   function cityById(id) { for (var i = 0; i < CITIES.length; i++) if (CITIES[i].id === id) return CITIES[i]; return null; }
@@ -179,6 +195,7 @@
           '<div class="prayer-controls">' +
             '<label class="prayer-city"><span>' + esc(L.city) + '</span><select id="prayer-city">' + opts + "</select></label>" +
             (navigator.geolocation ? '<button type="button" class="chip" id="prayer-geo">' + esc(L.locate) + "</button>" : "") +
+            '<button type="button" class="chip" id="prayer-alert" aria-pressed="' + state.alert + '">🔔 ' + esc(L.alert) + "</button>" +
           "</div>" +
         "</div>" +
         '<ol class="prayer-grid">' + NAMES.map(function (k) {
@@ -190,13 +207,14 @@
         }).join("") + "</ol>" +
         '<p class="prayer-next" aria-live="polite">' + esc(L.next) + " : <b>" + esc(L[next]) + "</b> " +
           clock(nextAt) + " — " + esc(L.inT.replace("{t}", left)) + "</p>" +
-        '<p class="prayer-note" id="prayer-msg">' + esc(L.note) + "</p>" +
+        '<p class="prayer-note" id="prayer-msg">' + esc(alertMsg(L)) + "</p>" +
       "</div>";
 
     document.getElementById("prayer-city").addEventListener("change", function (e) {
       if (!e.target.value) return;
-      state = { city: e.target.value, geo: null }; save(); render();
+      state = { city: e.target.value, geo: null, alert: state.alert }; save(); render();
     });
+    bindAlert();
     var geoBtn = document.getElementById("prayer-geo");
     if (geoBtn) geoBtn.addEventListener("click", function () {
       navigator.geolocation.getCurrentPosition(function (pos) {
@@ -208,8 +226,88 @@
     });
   }
 
+  /* ---------- Tanbih dyal adan ----------
+     Kaykhdem melli site mftou7 f onglet wla f tatbi9 mtsetti (wakha ykoun msghar wla f l khalfiya).
+     L ich3ar kay douz 3la service worker bach yban f bureau (Windows / Mac) o f telephone. */
+  var audioCtx = null;
+  var WINDOW_MS = 5 * 60000; /* ila navigateur t2akhkher (onglet f l khalfiya), mazal kay nebbeh f 5 d9aye9 */
+  function chime() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t0 = audioCtx.currentTime;
+      [392, 523.25, 659.25, 523.25, 783.99].forEach(function (f, i) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), at = t0 + i * 0.55;
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(0.25, at + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + 1.4);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(at); o.stop(at + 1.5);
+      });
+    } catch (e) {}
+  }
+  function perm() { return window.Notification ? Notification.permission : "unsupported"; }
+  function alertMsg(L) {
+    if (!state.alert) return L.note;
+    if (perm() === "denied") return L.denied;
+    if (perm() === "unsupported") return L.noNotif;
+    return L.alertOn;
+  }
+  function notify(title, body, tag) {
+    if (perm() !== "granted") return;
+    var opts = { body: body, icon: "assets/icon-192.png", badge: "assets/icon-192.png", tag: tag,
+                 renotify: true, requireInteraction: true, lang: lang(), dir: lang() === "ar" ? "rtl" : "ltr" };
+    function plain() { try { new Notification(title, opts); } catch (e) {} }
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (reg && reg.showNotification) return reg.showNotification(title, opts);
+        plain();
+      }).catch(plain);
+    } else plain();
+  }
+  /* Bach ma ytkerrerch l ich3ar ila kano jouj onglets mftou7in wla t3awdat safha. */
+  function fired(key) {
+    try {
+      if (localStorage.getItem("aouzal-adhan-last") === key) return true;
+      localStorage.setItem("aouzal-adhan-last", key);
+    } catch (e) {}
+    return false;
+  }
+  function checkAlert() {
+    if (!state.alert) return;
+    var p = place(), now = Date.now(), d = ymd(now), times = compute(d.year, d.month, d.day, p.lat, p.lng);
+    NAMES.forEach(function (k) {
+      if (k === "sunrise") return;
+      if (now < times[k] || now - times[k] >= WINDOW_MS) return;
+      if (fired(d.year + "-" + d.month + "-" + d.day + "-" + k)) return;
+      var L = T[lang()], cityName = state.geo ? L.myPos : (lang() === "ar" ? p.ar : p.fr);
+      chime();
+      notify(L.nTitle.replace("{p}", L[k]), L.nBody.replace("{c}", cityName).replace("{t}", clock(times[k])), "aouzal-adhan");
+      render();
+    });
+  }
+  function bindAlert() {
+    var b = document.getElementById("prayer-alert");
+    if (!b) return;
+    b.addEventListener("click", function () {
+      state.alert = !state.alert; save();
+      if (!state.alert) { render(); return; }
+      chime();
+      function test() { var L = T[lang()]; notify(L.tTitle, L.tBody, "aouzal-adhan-test"); render(); }
+      if (perm() === "default") {
+        try {
+          var r = Notification.requestPermission(function () { test(); });
+          if (r && r.then) r.then(test);
+        } catch (e) { render(); }
+      } else test();
+      render();
+    });
+  }
+
   render();
   setInterval(render, 30000);
+  setInterval(checkAlert, 10000);
   /* Melli tbeddel lugha (app.js kaybeddel <html lang>), n3awdo rasm. */
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();

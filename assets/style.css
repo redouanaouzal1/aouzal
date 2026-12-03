@@ -52,6 +52,33 @@ button { font: inherit; cursor: pointer; }
   box-shadow: 0 1px 2px rgba(20, 40, 35, .18);
 }
 .brand-name { font-family: var(--font-head); font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+/* Smiya b l3arbiya: khatt ruq3a (Aref Ruqaa) */
+html[lang="ar"] .brand-name {
+  font-family: "Aref Ruqaa", var(--font-head); font-size: 2rem; line-height: 1; padding-bottom: 4px;
+}
+html[lang="ar"] .hero-title { font-family: "Aref Ruqaa", var(--font-head); line-height: 1.5; }
+/* Smiya b 7rouf latiniya: khatt mrsoum b lyedd, ghlid (Kaushan Script) */
+html:not([lang="ar"]) .brand-name {
+  font-family: "Kaushan Script", var(--font-head); font-size: 1.9rem; font-weight: 400; letter-spacing: .01em; line-height: 1;
+  -webkit-text-stroke: .6px currentColor;
+}
+html:not([lang="ar"]) .hero-title {
+  font-family: "Kaushan Script", var(--font-head); font-weight: 400; letter-spacing: .01em; line-height: 1.25;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+/* Njma: f blast l7arf "O" b latiniya, o f blast no9ta dyal zay b l3arbiya */
+.wm-star { width: .62em; height: .62em; vertical-align: -.04em; margin-inline: .03em; color: var(--gold); -webkit-text-stroke: 0; }
+.hero-title .wm-star { color: var(--gold-soft); }
+html:not([lang="ar"]) .hero-title .wm-star { margin-inline: .02em -.1em; }
+.brand-name { display: inline-flex; align-items: center; }
+.brand-name .wm-star { vertical-align: 0; align-self: center; margin-top: .12em; }
+.wm-zay { position: relative; display: inline-block; }
+.wm-zay .wm-star { position: absolute; width: .34em; height: .34em; margin: 0; top: .42em; left: 50%; transform: translateX(-20%); }
+html[lang="ar"] .brand-name { display: inline-block; }
+.hero-title::after {
+  content: ""; display: block; height: 14px; width: min(280px, 70%); margin: 14px auto 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 14' fill='none' stroke='%23e9d7b0'%3E%3Cpath d='M0 7h112M168 7h112' stroke-width='1' opacity='.7'/%3E%3Cpath d='M140 1l6 6-6 6-6-6z' fill='%23e9d7b0' stroke='none'/%3E%3Cpath d='M122 7l4-4 4 4-4 4zM150 7l4-4 4 4-4 4z' stroke-width='1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .nav { display: flex; gap: 4px; flex-wrap: wrap; }
 .nav a {
   text-decoration: none; padding: 6px 14px; border-radius: 999px;
@@ -223,6 +250,50 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 760px) {
   .prayer-grid { grid-template-columns: repeat(3, 1fr); }
   .prayer-time { font-size: 1.4rem; }
+}
+
+/* ---------- Adhkar ---------- */
+.adhkar-tabs { margin-bottom: 16px; }
+.adhkar-tabs .chip { font-weight: 700; padding: 8px 18px; }
+.adhkar-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  position: sticky; top: 61px; z-index: 5;
+  background: var(--bg); padding-block: 10px; margin-bottom: 8px;
+}
+.adhkar-progress { flex: 1; min-width: 120px; height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.adhkar-progress span { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .25s; }
+.adhkar-count { color: var(--muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.adhkar-alldone {
+  background: var(--primary); color: #fff; border-radius: var(--radius);
+  padding: 14px 18px; margin: 0 0 14px; text-align: center; font-weight: 500;
+}
+.adhkar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.adhkar-group h2 { color: var(--primary); font-size: 1.3rem; margin-top: 14px; }
+.dhikr {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  border-inline-start: 5px solid var(--gold); padding: 20px 22px;
+}
+.dhikr-ar {
+  font-family: "Noto Naskh Arabic", "Traditional Arabic", serif;
+  font-size: 1.45rem; line-height: 2.1; margin: 0; text-align: right; overflow-wrap: anywhere;
+}
+.dhikr-tr { margin: 12px 0 0; color: var(--muted); text-align: left; line-height: 1.6; }
+.dhikr-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.dhikr-src { color: var(--muted); font-size: .88rem; }
+.dhikr-btn {
+  min-width: 112px; min-height: 48px; padding: 8px 20px; border-radius: 999px;
+  border: 0; background: var(--primary); color: #fff; font-weight: 500;
+  font-variant-numeric: tabular-nums; touch-action: manipulation; user-select: none;
+}
+.dhikr-btn b { font-size: 1.25rem; color: var(--gold-soft); }
+.dhikr-btn:hover { background: var(--primary-dark); }
+.dhikr-btn:active { transform: scale(.97); }
+.dhikr.is-done { border-inline-start-color: var(--primary); opacity: .72; }
+.dhikr.is-done .dhikr-btn { background: transparent; color: var(--primary); border: 1px solid var(--primary); cursor: default; }
+@media (max-width: 560px) {
+  .dhikr { padding: 16px; }
+  .dhikr-ar { font-size: 1.3rem; }
+  .adhkar-bar { top: 0; position: static; }
 }
 
 /* ---------- About ---------- */
