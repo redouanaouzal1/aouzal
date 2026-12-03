@@ -267,5 +267,83 @@ window.BOOKS = [
               fr: "Un poème de mille vers sur la grammaire et la morphologie arabes.",
               en: "A poem of a thousand verses on Arabic grammar and morphology." },
     file: "books/alfiyya.pdf"
+  },
+
+  /* ---- Sira b fransawiya o b ngliziya (tab3at 9dima, molk 3amm, men Archive.org) ---- */
+  {
+    id: "sira-abulfeda-fr", cat: "sira",
+    title:  { ar: "السيرة النبوية لأبي الفداء (بالفرنسية)", fr: "Vie de Mohammed, d'Abou'l-Féda", en: "Life of Muhammad by Abu al-Fida (French)" },
+    author: { ar: "أبو الفداء، ترجمة نويل دي فرجيه", fr: "Abou'l-Féda, trad. Noël Desvergers", en: "Abu al-Fida, tr. Noël Desvergers" },
+    desc:   { ar: "سيرة النبي ﷺ من تاريخ أبي الفداء (ت 732 هـ)، النص العربي مع ترجمة فرنسية، طبعة باريس 1837.",
+              fr: "La vie du Prophète ﷺ tirée de l'histoire d'Abou'l-Féda (m. 1331), texte arabe et traduction française, Paris, 1837.",
+              en: "The life of the Prophet ﷺ from the history of Abu al-Fida (d. 1331), Arabic text with a French translation, Paris, 1837." },
+    file: "books/sira-abulfeda-fr.pdf"
+  },
+  {
+    id: "sira-ameer-ali-en", cat: "sira",
+    title:  { ar: "حياة النبي محمد ﷺ وتعاليمه (بالإنجليزية)", fr: "Vie et enseignements de Mohammed (en anglais)", en: "The Life and Teachings of Mohammed" },
+    author: { ar: "سيد أمير علي", fr: "Syed Ameer Ali", en: "Syed Ameer Ali" },
+    desc:   { ar: "سيرة النبي ﷺ ورسالته بالإنجليزية، للقاضي الهندي سيد أمير علي، طبعة لندن 1891.",
+              fr: "La vie et le message du Prophète ﷺ en anglais, par le juriste indien Syed Ameer Ali, Londres, 1891.",
+              en: "The life and message of the Prophet ﷺ, by the Indian jurist Syed Ameer Ali, London, 1891." },
+    file: "books/sira-ameer-ali-en.pdf"
+  },
+
+  /* ---- Tab3at 9dima (molk 3amm) f Archive.org: PDF kbir, donc kayt7ell direct men Archive.org. ---- */
+  {
+    id: "sunan-abi-dawud", cat: "hadith",
+    title:  { ar: "سنن أبي داود", fr: "Sunan Abi Dawud", en: "Sunan Abi Dawud" },
+    author: { ar: "الإمام أبو داود السجستاني", fr: "Imam Abu Dawud", en: "Imam Abu Dawud" },
+    desc:   { ar: "أحد الكتب الستة، يجمع أحاديث الأحكام مرتبة على أبواب الفقه. طبعة هندية حجرية قديمة (1847) في جزأين.",
+              fr: "L'un des six grands recueils, consacré aux hadiths juridiques classés par chapitres de fiqh. Ancienne édition lithographiée indienne (1847), en deux volumes.",
+              en: "One of the six major collections, devoted to hadith on legal rulings arranged by chapters of fiqh. Old Indian lithograph edition (1847), in two volumes." },
+    files: ["https://archive.org/download/in.ernet.dli.2015.296964/2015.296964.Sunan-Abu.pdf", "https://archive.org/download/in.ernet.dli.2015.296966/2015.296966.Sunan-Abu.pdf"]
+  },
+  {
+    id: "sunan-tirmidhi", cat: "hadith",
+    title:  { ar: "سنن الترمذي (الجامع)", fr: "Sunan at-Tirmidhi", en: "Sunan at-Tirmidhi" },
+    author: { ar: "الإمام الترمذي", fr: "Imam at-Tirmidhi", en: "Imam at-Tirmidhi" },
+    desc:   { ar: "أحد الكتب الستة، يذكر درجة كل حديث وأقوال الفقهاء فيه. طبعة هندية حجرية قديمة (1849).",
+              fr: "L'un des six grands recueils ; l'auteur y précise le degré de chaque hadith et les avis des juristes. Ancienne édition lithographiée indienne (1849).",
+              en: "One of the six major collections; the author notes the grade of each hadith and the views of the jurists. Old Indian lithograph edition (1849)." },
+    file: "https://archive.org/download/in.ernet.dli.2015.323804/2015.323804.Jame-Tirmizi.pdf"
+  },
+  {
+    id: "sunan-nasai", cat: "hadith",
+    title:  { ar: "سنن النسائي", fr: "Sunan an-Nasa'i", en: "Sunan an-Nasa'i" },
+    author: { ar: "الإمام النسائي", fr: "Imam an-Nasa'i", en: "Imam an-Nasa'i" },
+    desc:   { ar: "أحد الكتب الستة، معروف بدقة شرطه في الرجال. طبعة المطبعة النظامية بكانبور (1299 هـ).",
+              fr: "L'un des six grands recueils, connu pour la rigueur de son auteur dans le choix des transmetteurs. Édition de Kanpur, 1299 H (vers 1882).",
+              en: "One of the six major collections, known for its author's strict standards for narrators. Kanpur edition, 1299 AH (about 1882)." },
+    file: "https://archive.org/download/dli.ernet.432388/432388-Sunana%20Nasai.pdf"
+  },
+  {
+    id: "sunan-ibn-majah", cat: "hadith",
+    title:  { ar: "سنن ابن ماجه", fr: "Sunan Ibn Majah", en: "Sunan Ibn Majah" },
+    author: { ar: "الإمام ابن ماجه القزويني", fr: "Imam Ibn Majah", en: "Imam Ibn Majah" },
+    desc:   { ar: "سادس الكتب الستة، مرتب على الكتب والأبواب. طبعة المطبع الفاروقي بدلهي (القرن 19).",
+              fr: "Le sixième des six grands recueils, organisé en livres et chapitres. Édition al-Farouqi de Delhi (XIXe siècle).",
+              en: "The sixth of the six major collections, organised into books and chapters. Al-Farooqi edition, Delhi (19th century)." },
+    file: "https://archive.org/download/AAlexandrina-163607/163607%20-%20%D8%B3%D9%86%D9%86%20%D8%A7%D8%A8%D9%86%20%D9%85%D8%A7%D8%AC%D8%A9.pdf"
+  },
+
+  /* ---- Lien khariji l Wikisource: ma kaynach tab3a 9dima f Archive.org. ---- */
+  {
+    id: "tafsir-qurtubi", cat: "quran",
+    title:  { ar: "الجامع لأحكام القرآن", fr: "Tafsir al-Qurtubi", en: "Tafsir al-Qurtubi" },
+    author: { ar: "الإمام القرطبي", fr: "Imam al-Qurtubi", en: "Imam al-Qurtubi" },
+    desc:   { ar: "تفسير موسّع يعتني بآيات الأحكام، لعالم الأندلس الإمام القرطبي. يُقرأ على ويكي مصدر.",
+              fr: "Un vaste commentaire attentif aux versets juridiques, par le savant andalou al-Qurtubi. À lire sur Wikisource.",
+              en: "A vast commentary with particular attention to the legal verses, by the Andalusian scholar al-Qurtubi. Read on Wikisource." },
+    file: "https://ar.wikisource.org/wiki/الجامع_لأحكام_القرآن"
+  },
+  {
+    id: "muqaddima-ibn-khaldun", cat: "sira",
+    title:  { ar: "مقدمة ابن خلدون", fr: "La Muqaddima", en: "The Muqaddima" },
+    author: { ar: "عبد الرحمن بن خلدون", fr: "Ibn Khaldoun", en: "Ibn Khaldun" },
+    desc:   { ar: "كتاب في علم العمران وأحوال الدول والمجتمعات، مدخل لتاريخ ابن خلدون. طبعة مطبعة التقدم بالقاهرة (1904).",
+              fr: "Un ouvrage sur la civilisation, les États et les sociétés, introduction à l'histoire d'Ibn Khaldoun. Édition du Caire, 1904.",
+              en: "A work on civilisation, states and societies, written as the introduction to Ibn Khaldun's history. Cairo edition, 1904." },
+    file: "https://archive.org/download/almuqaddimah00ibnk/almuqaddimah00ibnk.pdf"
   }
 ];
