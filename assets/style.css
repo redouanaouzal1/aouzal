@@ -255,6 +255,24 @@ html[lang="ar"] .brand-name { display: inline-block; }
 /* ---------- Adhkar ---------- */
 .adhkar-tabs { margin-bottom: 16px; }
 .adhkar-tabs .chip { font-weight: 700; padding: 8px 18px; }
+.adhkar-toc { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.adhkar-sec {
+  width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-align: start; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; color: inherit; font: inherit;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.adhkar-sec:hover { border-color: var(--gold); box-shadow: var(--shadow); transform: translateY(-1px); }
+.adhkar-num {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; display: inline-grid; place-items: center;
+  background: var(--primary); color: var(--gold-soft); font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; line-height: 1;
+}
+.adhkar-sec-txt { display: grid; gap: 2px; }
+.adhkar-sec-txt b { color: var(--primary); font-size: 1.08rem; }
+.adhkar-sec-txt small { color: var(--muted); font-size: .86rem; }
+.adhkar-sec.is-done .adhkar-num { background: var(--gold); color: #fff; }
+.adhkar-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.adhkar-nav-step { display: flex; gap: 8px; }
+.adhkar-title { display: flex; align-items: center; gap: 12px; color: var(--primary); font-size: 1.6rem; margin: 0 0 16px; }
 .adhkar-bar {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   position: sticky; top: 61px; z-index: 5;

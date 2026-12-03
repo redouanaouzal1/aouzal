@@ -225,15 +225,18 @@
   ];
 
   var T = {
-    ar: { m: "أذكار الصباح", e: "أذكار المساء", d: "أذكار يومية", times: "{n} مرات", once: "مرة واحدة",
+    ar: { m: "أذكار الصباح", e: "أذكار المساء", times: "{n} مرات", once: "مرة واحدة",
           done: "تمّ", reset: "إعادة العدّ", progress: "{a} من {b}", tap: "اضغط للعدّ",
-          allDone: "أتممت الأذكار، تقبّل الله منك.", meaning: "المعنى" },
-    fr: { m: "Invocations du matin", e: "Invocations du soir", d: "Invocations du quotidien", times: "{n} fois", once: "1 fois",
+          allDone: "أتممت أذكار هذا القسم، تقبّل الله منك.", all: "كل الأقسام", prev: "السابق", next: "التالي",
+          one: "ذكر واحد", many: "{n} أذكار", toc: "أقسام الأذكار" },
+    fr: { m: "Invocations du matin", e: "Invocations du soir", times: "{n} fois", once: "1 fois",
           done: "Terminé", reset: "Remettre à zéro", progress: "{a} sur {b}", tap: "Appuyez pour compter",
-          allDone: "Vous avez terminé. Qu'Allah accepte de vous.", meaning: "Sens" },
-    en: { m: "Morning adhkar", e: "Evening adhkar", d: "Daily adhkar", times: "{n} times", once: "Once",
+          allDone: "Vous avez terminé cette partie. Qu\u2019Allah accepte de vous.", all: "Toutes les parties", prev: "Précédent", next: "Suivant",
+          one: "1 invocation", many: "{n} invocations", toc: "Parties" },
+    en: { m: "Morning adhkar", e: "Evening adhkar", times: "{n} times", once: "Once",
           done: "Done", reset: "Reset the count", progress: "{a} of {b}", tap: "Tap to count",
-          allDone: "You have finished. May Allah accept it from you.", meaning: "Meaning" }
+          allDone: "You have finished this section. May Allah accept it from you.", all: "All sections", prev: "Previous", next: "Next",
+          one: "1 dhikr", many: "{n} adhkar", toc: "Sections" }
   };
 
   function lang() { var l = document.documentElement.lang; return T[l] ? l : "ar"; }
@@ -252,59 +255,86 @@
   } catch (e) {}
   function save() { try { localStorage.setItem("aouzal-adhkar", JSON.stringify({ day: todayKey, counts: counts })); } catch (e) {} }
 
-  /* Tab lowel: saba7 9bel dhuhr, masa2 mn be3d. Ola ?tab=m|e|d f l URL. */
-  var tab = new Date().getHours() < 12 ? "m" : "e";
-  try { var q = new URLSearchParams(location.search).get("tab"); if (q === "m" || q === "e" || q === "d") tab = q; } catch (e) {}
-
-  function listFor(which) {
-    if (which === "d") {
-      var out = [];
-      DAILY.forEach(function (g, gi) {
-        g.items.forEach(function (it, ii) { out.push({ it: it, key: "d" + gi + "-" + ii, group: ii === 0 ? g.title : null }); });
-      });
-      return out;
-    }
+  /* A9sam mre99min, b tartib nhar: mn l fya9 7tta n3as. Saba7 o masa2 homa a9sam b7al lokhrin. */
+  function dayItems(which) {
     var res = [];
-    DAY.forEach(function (it, i) { if (!it.when || it.when === which) res.push({ it: it, key: which + i, group: null }); });
+    DAY.forEach(function (it, i) { if (!it.when || it.when === which) res.push({ it: it, key: which + i }); });
     return res;
+  }
+  var SECTIONS = [];
+  DAILY.forEach(function (g, gi) {
+    SECTIONS.push({ title: g.title, items: g.items.map(function (it, ii) { return { it: it, key: "d" + gi + "-" + ii }; }) });
+    /* Saba7 o masa2 mn be3d "بعد الصلاة" */
+    if (gi === 6) {
+      SECTIONS.push({ tkey: "m", items: dayItems("m") });
+      SECTIONS.push({ tkey: "e", items: dayItems("e") });
+    }
+  });
+  function secTitle(sec, lg) { return sec.tkey ? T[lg][sec.tkey] : (sec.title[lg] || sec.title.fr); }
+  function secDone(sec) { return sec.items.filter(function (x) { return (counts[x.key] || 0) >= x.it.n; }).length; }
+
+  /* ?s=N f l URL: l9ism l mfto7 (1..N). Bla s: l fihris. */
+  var cur = -1;
+  try {
+    var q = parseInt(new URLSearchParams(location.search).get("s"), 10);
+    if (q >= 1 && q <= SECTIONS.length) cur = q - 1;
+  } catch (e) {}
+  function go(i) {
+    cur = i;
+    try { history.replaceState(null, "", location.pathname + (i >= 0 ? "?s=" + (i + 1) : "")); } catch (e) {}
+    render(); root.scrollIntoView({ block: "start" });
+  }
+  function num(n, lg) { return lg === "ar" ? String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }) : String(n); }
+
+  function renderIndex(L, lg) {
+    return '<div class="wrap narrow">' +
+      '<ol class="adhkar-toc" aria-label="' + esc(L.toc) + '">' + SECTIONS.map(function (sec, i) {
+        var n = sec.items.length, d = secDone(sec), full = d === n;
+        return '<li><button type="button" class="adhkar-sec' + (full ? " is-done" : "") + '" data-sec="' + i + '">' +
+          '<span class="adhkar-num">' + (full ? "✓" : num(i + 1, lg)) + "</span>" +
+          '<span class="adhkar-sec-txt"><b>' + esc(secTitle(sec, lg)) + "</b>" +
+          "<small>" + esc(n === 1 ? L.one : lg === "ar" ? (n === 2 ? "ذكران" : n + (n > 10 ? " ذكرًا" : " أذكار")) : L.many.replace("{n}", n)) +(d && !full ? " · " + esc(L.progress.replace("{a}", d).replace("{b}", n)) : "") + "</small></span>" +
+          "</button></li>";
+      }).join("") + "</ol></div>";
+  }
+
+  function renderSection(L, lg) {
+    var sec = SECTIONS[cur], items = sec.items, doneCount = secDone(sec);
+    var pct = items.length ? Math.round(doneCount / items.length * 100) : 0;
+    return '<div class="wrap narrow">' +
+      '<div class="adhkar-nav">' +
+        '<button type="button" class="chip" data-sec="-1">☰ ' + esc(L.all) + "</button>" +
+        '<span class="adhkar-nav-step">' +
+          (cur > 0 ? '<button type="button" class="chip" data-sec="' + (cur - 1) + '">' + esc(L.prev) + "</button>" : "") +
+          (cur < SECTIONS.length - 1 ? '<button type="button" class="chip" data-sec="' + (cur + 1) + '">' + esc(L.next) + "</button>" : "") +
+        "</span></div>" +
+      '<h2 class="adhkar-title"><span class="adhkar-num">' + num(cur + 1, lg) + "</span>" + esc(secTitle(sec, lg)) + "</h2>" +
+      '<div class="adhkar-bar"><div class="adhkar-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+        '<span style="width:' + pct + '%"></span></div>' +
+        '<span class="adhkar-count">' + esc(L.progress.replace("{a}", doneCount).replace("{b}", items.length)) + "</span>" +
+        '<button type="button" class="chip" id="adhkar-reset">' + esc(L.reset) + "</button></div>" +
+      (doneCount === items.length && items.length ? '<p class="adhkar-alldone">' + esc(L.allDone) + "</p>" : "") +
+      '<ol class="adhkar-list">' + items.map(function (x) {
+        var c = counts[x.key] || 0, done = c >= x.it.n;
+        var tr = lg === "ar" ? "" : '<p class="dhikr-tr" lang="' + lg + '" dir="ltr">' + esc(x.it[lg] || x.it.fr) + "</p>";
+        return '<li class="dhikr' + (done ? " is-done" : "") + '">' +
+            '<p class="dhikr-ar" lang="ar" dir="rtl">' + esc(x.it.ar) + "</p>" + tr +
+            '<div class="dhikr-foot">' +
+              '<span class="dhikr-src">' + esc(x.it.src[lg] || x.it.src.fr) + " · " +
+                esc(x.it.n === 1 ? L.once : L.times.replace("{n}", x.it.n)) + "</span>" +
+              '<button type="button" class="dhikr-btn" data-key="' + x.key + '" data-n="' + x.it.n + '" aria-label="' + esc(L.tap) + '">' +
+                (done ? "✓ " + esc(L.done) : '<b>' + c + "</b> / " + x.it.n) + "</button>" +
+            "</div></li>";
+      }).join("") + "</ol>" +
+    "</div>";
   }
 
   function render() {
-    var L = T[lang()], lg = lang(), items = listFor(tab);
-    var doneCount = items.filter(function (x) { return (counts[x.key] || 0) >= x.it.n; }).length;
-    var pct = items.length ? Math.round(doneCount / items.length * 100) : 0;
+    var lg = lang(), L = T[lg];
+    root.innerHTML = cur < 0 ? renderIndex(L, lg) : renderSection(L, lg);
 
-    root.innerHTML =
-      '<div class="wrap narrow">' +
-        '<div class="chips adhkar-tabs" role="tablist">' + ["m", "e", "d"].map(function (k) {
-          return '<button type="button" class="chip" role="tab" data-tab="' + k + '" aria-pressed="' + (tab === k) + '">' + esc(L[k]) + "</button>";
-        }).join("") + "</div>" +
-        '<div class="adhkar-bar"><div class="adhkar-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
-          '<span style="width:' + pct + '%"></span></div>' +
-          '<span class="adhkar-count">' + esc(L.progress.replace("{a}", doneCount).replace("{b}", items.length)) + "</span>" +
-          '<button type="button" class="chip" id="adhkar-reset">' + esc(L.reset) + "</button></div>" +
-        (doneCount === items.length && items.length ? '<p class="adhkar-alldone">' + esc(L.allDone) + "</p>" : "") +
-        '<ol class="adhkar-list">' + items.map(function (x) {
-          var c = counts[x.key] || 0, done = c >= x.it.n;
-          var tr = lg === "ar" ? "" : '<p class="dhikr-tr" lang="' + lg + '" dir="ltr">' + esc(x.it[lg] || x.it.fr) + "</p>";
-          return (x.group ? '<li class="adhkar-group"><h2>' + esc(x.group[lg] || x.group.fr) + "</h2></li>" : "") +
-            '<li class="dhikr' + (done ? " is-done" : "") + '">' +
-              '<p class="dhikr-ar" lang="ar" dir="rtl">' + esc(x.it.ar) + "</p>" + tr +
-              '<div class="dhikr-foot">' +
-                '<span class="dhikr-src">' + esc(x.it.src[lg] || x.it.src.fr) + " · " +
-                  esc(x.it.n === 1 ? L.once : L.times.replace("{n}", x.it.n)) + "</span>" +
-                '<button type="button" class="dhikr-btn" data-key="' + x.key + '" data-n="' + x.it.n + '" aria-label="' + esc(L.tap) + '">' +
-                  (done ? "✓ " + esc(L.done) : '<b>' + c + "</b> / " + x.it.n) + "</button>" +
-              "</div></li>";
-        }).join("") + "</ol>" +
-      "</div>";
-
-    root.querySelectorAll("[data-tab]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        tab = b.dataset.tab;
-        try { history.replaceState(null, "", location.pathname + "?tab=" + tab); } catch (e) {}
-        render(); root.scrollIntoView({ block: "start" });
-      });
+    root.querySelectorAll("[data-sec]").forEach(function (b) {
+      b.addEventListener("click", function () { go(+b.dataset.sec); });
     });
     root.querySelectorAll("[data-key]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -316,8 +346,9 @@
         var y = window.scrollY; render(); window.scrollTo(0, y);
       });
     });
-    document.getElementById("adhkar-reset").addEventListener("click", function () {
-      items.forEach(function (x) { delete counts[x.key]; });
+    var rs = document.getElementById("adhkar-reset");
+    if (rs) rs.addEventListener("click", function () {
+      SECTIONS[cur].items.forEach(function (x) { delete counts[x.key]; });
       save(); render();
     });
   }
