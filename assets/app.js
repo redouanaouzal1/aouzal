@@ -135,7 +135,7 @@
     var links = [["home", "index.html"], ["library", "library.html"], ["about", "about.html"]];
     $("site-header").innerHTML =
       '<header class="site-header"><div class="wrap bar">' +
-      '<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">' + (lang === "ar" ? "أ" : "A") + '</span>' +
+      '<a class="brand" href="index.html"><img class="brand-mark" src="assets/favicon.svg" alt="" width="40" height="40">' +
       '<span class="brand-name">' + esc(L(CFG.name)) + '</span></a>' +
       '<nav class="nav">' + links.map(function (l) {
         return '<a href="' + l[1] + '"' + (PAGE === l[0] ? ' aria-current="page"' : "") + ">" + esc(t("nav." + l[0])) + "</a>";
