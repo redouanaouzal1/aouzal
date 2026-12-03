@@ -128,8 +128,8 @@
   /* Tachkil r9i9: fat7a = khatt ma2il, soukoun = dwira mfrougha. */
   function wmMarks(m) {
     var o = "";
-    if (m.indexOf("َ") >= 0) o += '<svg class="wm-mk wm-fatha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16.5 19 7.5" /></svg>';
-    if (m.indexOf("ْ") >= 0) o += '<svg class="wm-mk wm-sukun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.6" /></svg>';
+    if (m.indexOf("َ") >= 0) o += '<svg class="wm-mk wm-fatha" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 18.4C3.1 17.2 4 16.1 5.3 15.6 9.8 13.6 14.6 10.4 20.4 5.5 20.9 5.1 21.5 5.6 21.1 6.2 17.2 11.6 12 15.9 6.4 18.8 5.3 19.4 4.1 19.5 3.6 18.4Z"/></svg>';
+    if (m.indexOf("ْ") >= 0) o += '<svg class="wm-mk wm-sukun" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 4.6C16.3 4.6 19.4 7.6 19.4 11.6 19.4 15.7 16 18.9 11.6 18.9 7.4 18.9 4.6 16 4.6 12.2 4.6 7.9 7.8 4.6 12 4.6ZM12.4 8.2C10.1 8.1 8.6 9.8 8.7 12 8.8 14 10.1 15.4 12 15.4 14.1 15.4 15.6 13.8 15.5 11.6 15.4 9.6 14.2 8.3 12.4 8.2Z"/><path d="M17.6 7.2C18.9 5.6 20.3 4.4 21.6 3.9 22.1 3.7 22.4 4.2 22.1 4.6 21 5.9 19.8 7.4 18.8 8.9Z"/></svg>';
     return o;
   }
   function wordmark() {

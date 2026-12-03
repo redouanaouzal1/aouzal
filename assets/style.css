@@ -75,9 +75,9 @@ html:not([lang="ar"]) .hero-title .wm-star { margin-inline: .02em -.1em; }
 /* L3arbiya: kol 7arf fih tachkil f span; tachkil SVG r9i9 fo9 l 7arf */
 .wm-l { position: relative; display: inline-block; }
 .wm-zay .wm-star { position: absolute; width: .34em; height: .34em; margin: 0; top: .44em; left: 50%; transform: translateX(-20%); }
-.wm-mk { position: absolute; left: 50%; width: .3em; height: .3em; transform: translateX(-50%);
-  fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; overflow: visible; -webkit-text-stroke: 0; }
-.wm-l .wm-sukun { top: .42em; width: .24em; height: .24em; }
+.wm-mk { position: absolute; left: 50%; width: .34em; height: .34em; transform: translateX(-50%);
+  fill: currentColor; stroke: none; overflow: visible; -webkit-text-stroke: 0; }
+.wm-l .wm-sukun { top: .4em; width: .27em; height: .27em; }
 .wm-l.is-tall .wm-sukun { top: .26em; left: 64%; }
 .wm-l.is-tall .wm-fatha { top: -.12em; left: 58%; }
 .wm-zay .wm-fatha { top: .14em; transform: translateX(-30%); }
