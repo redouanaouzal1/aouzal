@@ -192,6 +192,39 @@ button { font: inherit; cursor: pointer; }
   .dialog-body .cover { width: 150px; margin-inline: auto; }
 }
 
+/* ---------- Aw9at salat ---------- */
+.prayer { background: var(--surface); border-bottom: 1px solid var(--border); padding-block: 32px; }
+.prayer:empty { display: none; }
+.prayer-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 18px; }
+.prayer-head h2 { color: var(--primary); font-size: 1.6rem; }
+.prayer-date { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+.prayer-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.prayer-city { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .95rem; }
+.prayer-city select {
+  font: inherit; color: var(--ink); background: #fff;
+  border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; max-width: 60vw;
+}
+.prayer-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(6, 1fr); }
+.prayer-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 8px; text-align: center;
+}
+.prayer-name { font-weight: 700; color: var(--primary); }
+.prayer-time { font-family: var(--font-head); font-size: 1.6rem; font-weight: 700; line-height: 1.2; direction: ltr; font-variant-numeric: tabular-nums; }
+.prayer-left { font-size: .82rem; color: var(--gold-soft); }
+.prayer-item.is-minor { background: transparent; border-style: dashed; }
+.prayer-item.is-minor .prayer-name, .prayer-item.is-minor .prayer-time { color: var(--muted); font-weight: 500; }
+.prayer-item.is-next { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--shadow); }
+.prayer-item.is-next .prayer-name { color: var(--gold-soft); }
+.prayer-next { margin: 14px 0 0; font-weight: 500; }
+.prayer-next b { color: var(--primary); }
+.prayer-note { margin: 6px 0 0; color: var(--muted); font-size: .85rem; }
+@media (max-width: 760px) {
+  .prayer-grid { grid-template-columns: repeat(3, 1fr); }
+  .prayer-time { font-size: 1.4rem; }
+}
+
 /* ---------- About ---------- */
 .prose { display: grid; gap: 16px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
