@@ -196,6 +196,7 @@
             '<label class="prayer-city"><span>' + esc(L.city) + '</span><select id="prayer-city">' + opts + "</select></label>" +
             (navigator.geolocation ? '<button type="button" class="chip" id="prayer-geo">' + esc(L.locate) + "</button>" : "") +
             '<button type="button" class="chip" id="prayer-alert" aria-pressed="' + state.alert + '">🔔 ' + esc(L.alert) + "</button>" +
+            (state.alert ? '<button type="button" class="chip" id="prayer-test">' + esc(A[lang()].test) + "</button>" : "") +
           "</div>" +
         "</div>" +
         '<ol class="prayer-grid">' + NAMES.map(function (k) {
@@ -273,8 +274,11 @@
     if (!state.alert) return L.note;
     if (perm() === "denied") return L.denied;
     if (perm() === "unsupported") return L.noNotif;
+    if (perm() === "default") return A[lang()].needPerm;
     return L.alertOn;
   }
+  var lastNote = "";
+  function noteMsg(txt) { lastNote = txt; var m = document.getElementById("prayer-msg"); if (m) m.textContent = txt; }
   function notify(title, body, tag, key) {
     if (perm() !== "granted") return;
     var opts = { body: body, icon: "assets/icon-192.png", badge: "assets/icon-192.png", tag: tag,
@@ -285,7 +289,8 @@
         delete opts.actions;
         var n = new Notification(title, opts);
         if (key) n.onclick = function () { n.close(); window.focus(); ack(key); };
-      } catch (e) {}
+        n.onerror = function () { noteMsg(A[lang()].failed); };
+      } catch (e) { noteMsg(A[lang()].failed + " (" + (e && e.message || e) + ")"); }
     }
     if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
       navigator.serviceWorker.getRegistration().then(function (reg) {
@@ -299,11 +304,17 @@
      Ila zayir ma 2ekkedch: kayt3awed mn be3d 5 o 10 d9aye9, o kaygoul ch7al daz 3la l adan. */
   var A = {
     ar: { title: "حان وقت صلاة {p}", first: "{p} · {t} — {c}", again: "{p} · {t} — مضى على الأذان {n} د",
-          ack: "رأيته ✓", ago: "مضى على الأذان {n} د", now: "الآن", say: "الله أكبر، الله أكبر" },
+          ack: "رأيته ✓", ago: "مضى على الأذان {n} د", now: "الآن", say: "الله أكبر، الله أكبر",
+          test: "تجربة التنبيه", needPerm: "الإشعارات غير مفعّلة بعد: اضغط «تجربة التنبيه» ثم اختر «السماح».",
+          sent: "أُرسل إشعار تجريبي. إن لم يظهر في زاوية الشاشة فراجع إعدادات الإشعارات في ويندوز والمتصفح.", failed: "تعذّر إرسال الإشعار" },
     fr: { title: "C'est l'heure de {p}", first: "{p} · {t} — {c}", again: "{p} · {t} — adhan il y a {n} min",
-          ack: "J'ai vu ✓", ago: "Adhan il y a {n} min", now: "Maintenant", say: "Allahou akbar, Allahou akbar" },
+          ack: "J'ai vu ✓", ago: "Adhan il y a {n} min", now: "Maintenant", say: "Allahou akbar, Allahou akbar",
+          test: "Tester l\u2019alerte", needPerm: "Notifications pas encore autorisées : cliquez sur « Tester l\u2019alerte » puis « Autoriser ».",
+          sent: "Notification de test envoyée. Si elle n\u2019apparaît pas, vérifiez les réglages de notifications de Windows et du navigateur.", failed: "Envoi de la notification impossible" },
     en: { title: "It is time for {p}", first: "{p} · {t} — {c}", again: "{p} · {t} — adhan {n} min ago",
-          ack: "Got it ✓", ago: "Adhan {n} min ago", now: "Now", say: "Allahu akbar, Allahu akbar" }
+          ack: "Got it ✓", ago: "Adhan {n} min ago", now: "Now", say: "Allahu akbar, Allahu akbar",
+          test: "Test the alert", needPerm: "Notifications are not allowed yet: press \u201cTest the alert\u201d then \u201cAllow\u201d.",
+          sent: "Test notification sent. If it does not show up, check the notification settings of Windows and the browser.", failed: "Could not send the notification" }
   };
   var STEP_MS = 5 * 60000, REPEATS = 2, PEND = "aouzal-adhan-pending";
   function getPend() { try { return JSON.parse(localStorage.getItem(PEND) || "null"); } catch (e) { return null; } }
@@ -372,21 +383,32 @@
     });
   }
   window.addEventListener("storage", function (e) { if (e.key === PEND) { var pd = getPend(); if (pd && pd.ack) hush(); popup(); } });
+  /* Tajriba: sawt + ich3ar dyal tajriba, o talab l idn ila mazal ma t3tach. */
+  function runTest() {
+    speak();
+    function go() {
+      var L = T[lang()], a = A[lang()];
+      render();
+      if (perm() !== "granted") return;
+      notify(L.tTitle, L.tBody, "aouzal-adhan-test");
+      noteMsg(a.sent);
+    }
+    if (perm() === "default") {
+      try {
+        var r = Notification.requestPermission(function () { go(); });
+        if (r && r.then) r.then(go);
+      } catch (e) { render(); }
+    } else go();
+  }
   function bindAlert() {
+    var tb = document.getElementById("prayer-test");
+    if (tb) tb.addEventListener("click", runTest);
     var b = document.getElementById("prayer-alert");
     if (!b) return;
     b.addEventListener("click", function () {
       state.alert = !state.alert; save();
       if (!state.alert) { hush(); render(); popup(); return; }
-      speak();
-      function test() { var L = T[lang()]; notify(L.tTitle, L.tBody, "aouzal-adhan-test"); render(); }
-      if (perm() === "default") {
-        try {
-          var r = Notification.requestPermission(function () { test(); });
-          if (r && r.then) r.then(test);
-        } catch (e) { render(); }
-      } else test();
-      render();
+      render(); runTest();
     });
   }
 
