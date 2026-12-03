@@ -152,13 +152,39 @@ window.BOOKS = [
     files: ["books/shifa-1.pdf", "books/shifa-2.pdf", "books/shifa-3.pdf"]
   },
   {
-    id: "sira-ibn-hisham", cat: "sira",
-    title:  { ar: "السيرة النبوية", fr: "La Sira d'Ibn Hisham", en: "The Sira of Ibn Hisham" },
-    author: { ar: "ابن هشام", fr: "Ibn Hisham", en: "Ibn Hisham" },
-    desc:   { ar: "أشهر مصادر السيرة النبوية، تهذيب لسيرة ابن إسحاق.",
-              fr: "La source la plus célèbre de la biographie prophétique, tirée de l'œuvre d'Ibn Ishaq.",
-              en: "The best-known source for the Prophet's biography, drawn from the work of Ibn Ishaq." },
-    files: ["books/sira-ibn-hisham-1.pdf", "books/sira-ibn-hisham-2.pdf"]
+    id: "sira-ibn-hisham", cat: "sira", featured: true,
+    title:  { ar: "السيرة النبوية", fr: "La Sira du Prophète ﷺ", en: "The Sira of the Prophet ﷺ" },
+    author: { ar: "بثلاث لغات", fr: "En trois langues", en: "In three languages" },
+    desc:   { ar: "سيرة النبي ﷺ: بالعربية سيرة ابن هشام (جزءان)، وبالفرنسية والإنجليزية «مختصر السيرة النبوية وشمائله» للشيخ هيثم سرحان، المدرس السابق بالمسجد النبوي.",
+              fr: "La vie du Prophète ﷺ : en arabe la Sira d'Ibn Hisham (2 volumes) ; en français et en anglais le résumé de la biographie du Prophète par Sheykh Haytham Sarhan, ancien enseignant à la Mosquée du Prophète.",
+              en: "The life of the Prophet ﷺ: in Arabic the Sira of Ibn Hisham (2 volumes); in French and English the concise biography by Shaykh Haytham Sarhan, former teacher at the Prophet's Mosque." },
+    /* FR o EN: lien l PDF rasmi f IslamHouse (tawzi3 majjani, ma tsakhkhetch f site). */
+    files: [
+      { label: { ar: "العربية — ابن هشام ج1", fr: "Arabe — Ibn Hisham t.1", en: "Arabic — Ibn Hisham vol. 1" }, file: "books/sira-ibn-hisham-1.pdf" },
+      { label: { ar: "العربية — ابن هشام ج2", fr: "Arabe — Ibn Hisham t.2", en: "Arabic — Ibn Hisham vol. 2" }, file: "books/sira-ibn-hisham-2.pdf" },
+      { label: { ar: "الفرنسية", fr: "Français", en: "French" }, file: "https://d1.islamhouse.com/data/fr/ih_books/single/fr-biographie-du-prophete.pdf" },
+      { label: { ar: "الإنجليزية", fr: "Anglais", en: "English" }, file: "https://d1.islamhouse.com/data/en/ih_books/single3/en-concise-biography.pdf" }
+    ]
+  },
+
+  /* ---- Tab3at 9dima dyal Sira b fransawiya o b ngliziya (molk 3amm) ---- */
+  {
+    id: "sira-abulfeda-fr", cat: "sira",
+    title:  { ar: "السيرة النبوية لأبي الفداء (بالفرنسية)", fr: "Vie de Mohammed, d'Abou'l-Féda", en: "Life of Muhammad by Abu al-Fida (French)" },
+    author: { ar: "أبو الفداء، ترجمة نويل دي فرجيه", fr: "Abou'l-Féda, trad. Noël Desvergers", en: "Abu al-Fida, tr. Noël Desvergers" },
+    desc:   { ar: "سيرة النبي ﷺ من تاريخ أبي الفداء (ت 732 هـ)، النص العربي مع ترجمة فرنسية، طبعة باريس 1837.",
+              fr: "La vie du Prophète ﷺ tirée de l'histoire d'Abou'l-Féda (m. 1331), texte arabe et traduction française, Paris, 1837.",
+              en: "The life of the Prophet ﷺ from the history of Abu al-Fida (d. 1331), Arabic text with a French translation, Paris, 1837." },
+    file: "books/sira-abulfeda-fr.pdf"
+  },
+  {
+    id: "sira-ameer-ali-en", cat: "sira",
+    title:  { ar: "حياة النبي محمد ﷺ وتعاليمه (بالإنجليزية)", fr: "Vie et enseignements de Mohammed (en anglais)", en: "The Life and Teachings of Mohammed" },
+    author: { ar: "سيد أمير علي", fr: "Syed Ameer Ali", en: "Syed Ameer Ali" },
+    desc:   { ar: "سيرة النبي ﷺ ورسالته بالإنجليزية، للقاضي الهندي سيد أمير علي، طبعة لندن 1891.",
+              fr: "La vie et le message du Prophète ﷺ en anglais, par le juriste indien Syed Ameer Ali, Londres, 1891.",
+              en: "The life and message of the Prophet ﷺ, by the Indian jurist Syed Ameer Ali, London, 1891." },
+    file: "books/sira-ameer-ali-en.pdf"
   },
   {
     id: "adhkar-nawawi", cat: "adab", featured: true,
@@ -267,26 +293,6 @@ window.BOOKS = [
               fr: "Un poème de mille vers sur la grammaire et la morphologie arabes.",
               en: "A poem of a thousand verses on Arabic grammar and morphology." },
     file: "books/alfiyya.pdf"
-  },
-
-  /* ---- Sira b fransawiya o b ngliziya (tab3at 9dima, molk 3amm, men Archive.org) ---- */
-  {
-    id: "sira-abulfeda-fr", cat: "sira",
-    title:  { ar: "السيرة النبوية لأبي الفداء (بالفرنسية)", fr: "Vie de Mohammed, d'Abou'l-Féda", en: "Life of Muhammad by Abu al-Fida (French)" },
-    author: { ar: "أبو الفداء، ترجمة نويل دي فرجيه", fr: "Abou'l-Féda, trad. Noël Desvergers", en: "Abu al-Fida, tr. Noël Desvergers" },
-    desc:   { ar: "سيرة النبي ﷺ من تاريخ أبي الفداء (ت 732 هـ)، النص العربي مع ترجمة فرنسية، طبعة باريس 1837.",
-              fr: "La vie du Prophète ﷺ tirée de l'histoire d'Abou'l-Féda (m. 1331), texte arabe et traduction française, Paris, 1837.",
-              en: "The life of the Prophet ﷺ from the history of Abu al-Fida (d. 1331), Arabic text with a French translation, Paris, 1837." },
-    file: "books/sira-abulfeda-fr.pdf"
-  },
-  {
-    id: "sira-ameer-ali-en", cat: "sira",
-    title:  { ar: "حياة النبي محمد ﷺ وتعاليمه (بالإنجليزية)", fr: "Vie et enseignements de Mohammed (en anglais)", en: "The Life and Teachings of Mohammed" },
-    author: { ar: "سيد أمير علي", fr: "Syed Ameer Ali", en: "Syed Ameer Ali" },
-    desc:   { ar: "سيرة النبي ﷺ ورسالته بالإنجليزية، للقاضي الهندي سيد أمير علي، طبعة لندن 1891.",
-              fr: "La vie et le message du Prophète ﷺ en anglais, par le juriste indien Syed Ameer Ali, Londres, 1891.",
-              en: "The life and message of the Prophet ﷺ, by the Indian jurist Syed Ameer Ali, London, 1891." },
-    file: "books/sira-ameer-ali-en.pdf"
   },
 
   /* ---- Tab3at 9dima (molk 3amm) f Archive.org: PDF kbir, donc kayt7ell direct men Archive.org. ---- */
